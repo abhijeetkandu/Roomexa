@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: roomexa
+
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+jwt:
+  secret: RoomexaSuperSecretKeyForJwtAuthentication2026RoomexaSpringBoot
+  expiration: 86400000
