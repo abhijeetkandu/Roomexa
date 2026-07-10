@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Roomexa
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A production-quality frontend for a hotel booking platform, built with React 19, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, and Zod.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to point at your Spring Boot backend.
+
+## Architecture
+
+- `src/services` — the only place API calls are made (Axios). Each domain (auth, hotels, rooms, bookings, reviews, users, admin) has its own isolated service file. Swap endpoint paths here once the backend contract is final.
+- `src/components/ui` — reusable, unopinionated UI primitives (Button, Input, Modal, Table, Toast, etc).
+- `src/components/features` — domain components composed from `ui` primitives (HotelCard, RoomCard, BookingCard, ReviewCard, StatCard).
+- `src/components/common` — app chrome: Navbar, Footer, Sidebar, ProtectedRoute, ScrollToTop.
+- `src/layouts` — PublicLayout, UserLayout, AdminLayout.
+- `src/pages` — route-level screens, grouped by `public`, `user`, `admin`.
+- `src/routes/AppRoutes.jsx` — single source of routing truth, all pages lazy-loaded.
+- `src/context` + `src/hooks` — Auth and Toast providers and their hooks.
+- `src/utils/mockAssets.js` — placeholder imagery/data used only until the real backend is connected; safe to delete once live data flows through `services`.
+
+## Status
+
+All public, user, and admin pages are implemented and wired into routing. Every list/detail page calls its
+service method first and falls back to inline placeholder data only if the request fails (i.e. no backend yet),
+so connecting a real Spring Boot API is a matter of implementing the endpoints already called in `src/services`.
+
+## Notes
+
+- Auth state persists via `roomexa_token` in localStorage; `ProtectedRoute` guards `/account/*` and `requireAdmin` guards `/admin/*`.
+- Tailwind theme (indigo/slate/coral) lives in `tailwind.config.js`.
